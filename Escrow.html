@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>EazyPayouts Mockup</title>
+
+  <!-- Google font -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --nav-width: 220px;
+      --accent: #0b4b4b;
+      --muted: #9aa3a8;
+      --green: #17a45b;
+      --bg: #f7f8fb;
+      --card-bg: #fff;
+      --soft-border: #e9eef0;
+      --text: #1d2a2c;
+    }
+    *{box-sizing:border-box}
+    html,body,#root{height:100%}
+    body{
+      margin:0;
+      font-family: 'Inter', system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+      background:var(--bg);
+      color:var(--text);
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      font-size:14px;
+    }
+
+    /* Layout */
+    .app {
+      display:flex;
+      min-height:100vh;
+    }
+    .sidebar{
+      width:var(--nav-width);
+      background:linear-gradient(180deg,#0a3a3a 0%, #0b4b4b 100%);
+      color:white;
+      padding:28px 18px;
+      display:flex;
+      flex-direction:column;
+      gap:20px;
+    }
+    .logo{
+      display:flex;
+      align-items:center;
+      gap:10px;
+    }
+    .logo .mark{
+      width:34px;
+      height:34px;
+      background:linear-gradient(135deg,#ff8a00,#ffb74d);
+      border-radius:6px;
+      transform:skewX(-10deg);
+    }
+    .logo h1{font-size:16px;margin:0;font-weight:600}
+    nav{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+    .nav-item{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      padding:10px 8px;
+      border-radius:8px;
+      cursor:pointer;
+      color:rgba(255,255,255,0.9);
+    }
+    .nav-item.active{background:rgba(255,255,255,0.06)}
+    .nav-item .icon{width:16px;height:16px;border-radius:3px;background:rgba(255,255,255,0.15)}
+
+    .logout{
+      margin-top:auto;
+      display:flex;
+      align-items:center;
+      gap:8px;
+      color:rgba(255,255,255,0.85);
+      font-weight:500;
+      cursor:pointer;
+    }
+
+    /* Main */
+    .main{
+      flex:1;
+      padding:26px;
+      min-width:0;
+      display:flex;
+      flex-direction:column;
+    }
+
+    .topbar{
+      display:flex;
+      justify-content:flex-end;
+      gap:14px;
+      align-items:center;
+      margin-bottom:18px;
+    }
+    .select {
+      background:var(--card-bg);
+      border:1px solid var(--soft-border);
+      padding:10px 12px;
+      border-radius:8px;
+      min-width:200px;
+      display:flex;
+      gap:8px;
+      align-items:center;
+      box-shadow:0 1px 2px rgba(12,20,20,0.03);
+    }
+    .select select{
+      border:0;
+      outline:0;
+      font-size:14px;
+      background:transparent;
+      width:100%;
+    }
+
+    .content{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap:20px;
+      align-items:start;
+    }
+
+    @media(min-width:900px){
+      .content{
+        grid-template-columns: 300px 1fr;
+      }
+    }
+
+    .balance-card{
+      background:var(--card-bg);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 6px 18px rgba(24,40,43,0.04);
+      border:1px solid var(--soft-border);
+      display:flex;
+      flex-direction:column;
+      gap:12px;
+    }
+    .balance-title{font-size:16px;font-weight:600;color:#233232}
+    .balance-amount{font-size:20px;font-weight:700;color:var(--green)}
+
+    .loads{
+      background:var(--card-bg);
+      border-radius:12px;
+      padding:18px;
+      box-shadow:0 6px 18px rgba(24,40,43,0.04);
+      border:1px solid var(--soft-border);
+      overflow:auto;
+    }
+    .loads h2{margin:0 0 12px 0;font-size:16px;color:#354848}
+    .table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:700px;
+    }
+    thead th{
+      text-align:left;
+      padding:12px 10px;
+      font-weight:600;
+      color:var(--muted);
+      font-size:13px;
+      border-bottom:1px solid var(--soft-border);
+    }
+    tbody td{
+      padding:12px 10px;
+      border-bottom:1px solid #f2f5f6;
+      color:#254241;
+      font-size:14px;
+    }
+    tbody tr:last-child td{border-bottom:0}
+    .credit{color:var(--green);font-weight:600}
+    .muted{color:var(--muted)}
+    .small{font-size:13px;color:var(--muted)}
+
+    /* responsive tidy */
+    @media(max-width:700px){
+      .sidebar{display:none}
+      .topbar{justify-content:space-between}
+    }
+
+    /* loader */
+    .loader {
+      display:inline-block;
+      width:14px;height:14px;border-radius:50%;
+      border:2px solid rgba(0,0,0,0.08);
+      border-top-color:var(--accent);
+      animation:spin .8s linear infinite;
+    }
+    @keyframes spin {to{transform:rotate(360deg)}}
+  </style>
+</head>
+<body>
+  <div id="root"></div>
+
+  <!-- React + Babel CDN -->
+  <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+  <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+  <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+  <script type="text/babel">
+
+  const {useState, useEffect} = React;
+
+  /* -------------------------
+     Simulated API (fake fetch)
+     Replace with real fetch(url) to connect to backend.
+     ------------------------- */
+  const fakeApiData = {
+    companies: [
+      {
+        id: 'compA',
+        name: 'EazyPayouts Pvt Ltd',
+        accounts: [
+          {
+            id: 'accA1',
+            name: 'Account 1',
+            balance: 8888888888,
+            transactions: [
+              { date: '2024-07-05T13:04:00', credit: 21337, balance: 21337, utr: '1000000', ac: 'AC0CF7RRUY407QHU'},
+              { date: '2024-05-04T12:38:00', credit: 21337, balance: 21337, utr: 'CMS4136431811', ac: '0104SLNEFTPL'},
+              { date: '2024-03-28T17:09:00', credit: 21337, balance: 21337, utr: 'CMS4019645011', ac: 'ACT861VM9RR67Z5C'},
+            ]
+          },
+          {
+            id: 'accA2',
+            name: 'Account 2',
+            balance: 501569,
+            transactions: [
+              { date:'2024-03-28T17:09:00', credit: 5015.69, balance: 5015.69, utr:'CMS3956666735', ac:'AC0CF7RRUY407QHU'},
+              { date:'2024-03-19T23:33:00', credit: 5015.69, balance: 5015.69, utr:'CMS3948064984', ac:'ACT861VM9RR67Z5C'},
+              { date:'2024-03-19T23:33:00', credit: 16000, balance: 16000, utr:'CMS3938564916', ac:'AC0CF7RRUY407QHU'},
+            ]
+          }
+        ]
+      },
+      {
+        id: 'compB',
+        name: 'Payments India Ltd',
+        accounts: [
+          {
+            id: 'accB1',
+            name: 'Primary Account',
+            balance: 124500,
+            transactions: [
+              { date:'2024-06-10T09:20:00', credit: 50000, balance: 124500, utr:'TRX20240610001', ac:'UPI-ABCD-0001'},
+              { date:'2024-05-15T11:05:00', credit: 25000, balance: 74500, utr:'TRX20240515099', ac:'UPI-EFGH-2211'},
+            ]
+          },
+          {
+            id: 'accB2',
+            name: 'Backup Account',
+            balance: 38500,
+            transactions: [
+              { date:'2024-04-01T08:00:00', credit: 10000, balance: 38500, utr:'TRX20240401001', ac: 'IFSC-1234-0001'},
+            ]
+          }
+        ]
+      }
+    ]
+  };
+
+  // fake network delay + fetch-like interface
+  function fakeFetch(path){
+    return new Promise((resolve, reject) => {
+      setTimeout(() => {
+        if(path === '/companies'){
+          resolve({ok:true, json: async ()=>fakeApiData.companies});
+        } else if(path.startsWith('/company/')){
+          const compId = path.split('/')[2];
+          const comp = fakeApiData.companies.find(c=>c.id===compId);
+          if(comp) resolve({ok:true, json: async ()=>comp});
+          else reject({ok:false, status:404});
+        } else if(path.startsWith('/account/')){
+          const accId = path.split('/')[2];
+          let acc = null;
+          for(const comp of fakeApiData.companies){
+            const a = comp.accounts.find(x=>x.id===accId);
+            if(a){ acc = {...a, companyId: comp.id, companyName: comp.name}; break;}
+          }
+          if(acc) resolve({ok:true, json: async ()=>acc});
+          else reject({ok:false, status:404});
+        } else {
+          reject({ok:false, status:404});
+        }
+      }, 350 + Math.random()*250);
+    });
+  }
+
+  /* -------------------------
+     Helper utilities
+     ------------------------- */
+  function formatCurrency(v){
+    // handle numbers and decimals
+    if(typeof v === 'number' && !Number.isInteger(v)){
+      return '₹ ' + v.toLocaleString(undefined, {minimumFractionDigits:2, maximumFractionDigits:2});
+    }
+    return '₹ ' + Number(v).toLocaleString();
+  }
+
+  function formatDate(iso){
+    const d = new Date(iso);
+    if(isNaN(d)) return iso;
+    const opts = { day:'2-digit', month:'2-digit', year:'numeric', hour:'2-digit', minute:'2-digit'};
+    return d.toLocaleString(undefined, opts);
+  }
+
+  /* -------------------------
+     React App
+     ------------------------- */
+  function App(){
+    const [companies, setCompanies] = useState([]);
+    const [companyId, setCompanyId] = useState(null);
+    const [accounts, setAccounts] = useState([]);
+    const [accountId, setAccountId] = useState(null);
+    const [accountData, setAccountData] = useState(null);
+    const [loadingCompanies, setLoadingCompanies] = useState(true);
+    const [loadingAccount, setLoadingAccount] = useState(false);
+    const [error, setError] = useState(null);
+
+    // load companies on mount
+    useEffect(()=>{
+      let mounted = true;
+      setLoadingCompanies(true);
+      fakeFetch('/companies')
+        .then(res => res.json())
+        .then(data => {
+          if(!mounted) return;
+          setCompanies(data);
+          setLoadingCompanies(false);
+          if(data.length>0){
+            setCompanyId(prev => prev || data[0].id);
+            // when companyId set, next effect loads accounts
+          }
+        })
+        .catch(e=>{
+          setError('Failed to load companies');
+          setLoadingCompanies(false);
+        });
+      return ()=> mounted=false;
+    },[]);
+
+    // when company changes, update accounts list & default account
+    useEffect(()=>{
+      if(!companyId) return;
+      setError(null);
+      setAccounts([]);
+      // fetch company object (contains accounts)
+      fakeFetch(`/company/${companyId}`)
+        .then(res => res.json())
+        .then(comp => {
+          setAccounts(comp.accounts || []);
+          if(comp.accounts && comp.accounts.length>0){
+            setAccountId(comp.accounts[0].id);
+          } else {
+            setAccountId(null);
+          }
+        })
+        .catch(e=>{
+          setError('Failed to load company accounts');
+        });
+    }, [companyId]);
+
+    // when account changes, load its data
+    useEffect(()=>{
+      if(!accountId){
+        setAccountData(null);
+        return;
+      }
+      setLoadingAccount(true);
+      setAccountData(null);
+      fakeFetch(`/account/${accountId}`)
+        .then(res => res.json())
+        .then(acc => {
+          setAccountData(acc);
+          setLoadingAccount(false);
+        })
+        .catch(e=>{
+          setError('Failed to load account data');
+          setLoadingAccount(false);
+        });
+    }, [accountId]);
+
+    return (
+      <div className="app">
+        <aside className="sidebar" role="navigation" aria-label="Sidebar">
+          <div className="logo" aria-hidden>
+            <div className="mark"></div>
+            <div>
+              <h1>EazyPayouts</h1>
+              <div style={{fontSize:12, color:'rgba(255,255,255,0.8)', marginTop:4}}>Payments dashboard</div>
+            </div>
+          </div>
+
+          <nav>
+            <div className="nav-item active"><div className="icon"></div>Loads</div>
+            <div className="nav-item"><div className="icon"></div>Statements</div>
+            <div className="nav-item"><div className="icon"></div>Transactions</div>
+          </nav>
+
+          <div className="logout">
+            <div style={{width:18,height:18,borderRadius:4,background:'rgba(255,255,255,0.12)'}}></div>
+            Logout
+          </div>
+        </aside>
+
+        <main className="main">
+          <div className="topbar">
+            <div style={{display:'flex',alignItems:'center',gap:12}}>
+              <div className="select">
+                {loadingCompanies ? <div className="loader" /> : null}
+                <select
+                  value={companyId || ''}
+                  onChange={e=>setCompanyId(e.target.value)}
+                  aria-label="Select company"
+                >
+                  {companies.map(c=> <option key={c.id} value={c.id}>{c.name}</option>)}
+                </select>
+              </div>
+
+              <div className="select" style={{minWidth:220}}>
+                {accounts.length===0 ? <div className="small muted" style={{paddingRight:8}}>No accounts</div> : null}
+                <select
+                  value={accountId || ''}
+                  onChange={e=>setAccountId(e.target.value)}
+                  aria-label="Select account"
+                >
+                  {accounts.map(a => <option key={a.id} value={a.id}>{a.name}</option>)}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="content">
+            <div className="balance-card" style={{minHeight:120}}>
+              <div style={{display:'flex',justifyContent:'space-between',alignItems:'flex-start'}}>
+                <div>
+                  <div className="balance-title">Available Balance</div>
+                  <div className="balance-amount" aria-live="polite" style={{marginTop:6}}>
+                    {loadingAccount ? <span className="loader" /> : accountData ? formatCurrency(accountData.balance) : '—'}
+                  </div>
+                </div>
+                <div style={{textAlign:'right',color:varOr('--muted','#9aa3a8'), fontSize:12}}>◦ {accountData ? accountData.name : ''}</div>
+              </div>
+
+              <div style={{fontSize:13,color:'var(--muted)'}}>Latest Loads are displayed here</div>
+            </div>
+
+            <div className="loads" role="region" aria-label="Recent loads">
+              <h2>Latest Loads</h2>
+
+              {loadingAccount ? (
+                <div style={{padding:20,display:'flex',gap:10,alignItems:'center'}}><div className="loader" /> Loading transactions...</div>
+              ) : accountData && accountData.transactions && accountData.transactions.length>0 ? (
+                <div style={{overflowX:'auto'}}>
+                  <table className="table" role="table" aria-label="Transactions table">
+                    <thead>
+                      <tr>
+                        <th>Date</th>
+                        <th>Credit</th>
+                        <th>A/c Balance</th>
+                        <th>UTR/RRN</th>
+                        <th>A/c No / UPI</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {accountData.transactions.map((t, idx) => (
+                        <tr key={idx}>
+                          <td className="small">{formatDate(t.date)}</td>
+                          <td className="credit">{typeof t.credit === 'number' ? formatCurrency(t.credit) : t.credit}</td>
+                          <td>{formatCurrency(t.balance)}</td>
+                          <td className="muted">{t.utr}</td>
+                          <td className="muted">{t.ac}</td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              ) : (
+                <div className="small muted">No transactions to display for this account.</div>
+              )}
+
+              {error ? <div style={{marginTop:12,color:'#b00020'}}>{error}</div> : null}
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // small helper to get CSS var fallback inside JSX
+  function varOr(name, fallback){
+    return getComputedStyle(document.documentElement).getPropertyValue(name) || fallback;
+  }
+
+  ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+  </script>
+</body>
+</html>
